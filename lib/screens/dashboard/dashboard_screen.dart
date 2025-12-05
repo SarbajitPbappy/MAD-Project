@@ -14,48 +14,24 @@ class DashboardScreen extends StatelessWidget {
     final user = auth.currentUser;
 
     if (user == null) {
-      return CupertinoPageScaffold(
-        navigationBar: const CupertinoNavigationBar(
-          middle: Text('Dashboard'),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                CupertinoIcons.money_dollar_circle,
-                size: 100,
-                color: CupertinoColors.systemGrey,
+      return const CupertinoPageScaffold(
+        child: CustomScrollView(
+          slivers: [
+            CupertinoSliverNavigationBar(
+              largeTitle: Text('Dashboard'),
+            ),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: _WelcomeContent(),
               ),
-              const SizedBox(height: 24),
-              const Text(
-                'Welcome to Splitter',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 48),
-                child: Text(
-                  'Track expenses and split bills with friends',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: CupertinoColors.systemGrey),
-                ),
-              ),
-              const SizedBox(height: 32),
-              CupertinoButton.filled(
-                child: const Text('Get Started'),
-                onPressed: () => context.push('/login'),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     }
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Dashboard'),
-      ),
       child: StreamBuilder<List<GroupModel>>(
         stream: context.read<GroupService>().getUserGroups(user.uid),
         builder: (context, snapshot) {
@@ -67,6 +43,9 @@ class DashboardScreen extends StatelessWidget {
 
           return CustomScrollView(
             slivers: [
+              const CupertinoSliverNavigationBar(
+                largeTitle: Text('Dashboard'),
+              ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -116,6 +95,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               if (groups.isEmpty)
                 SliverFillRemaining(
+                  hasScrollBody: false,
                   child: Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -160,6 +140,43 @@ class DashboardScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _WelcomeContent extends StatelessWidget {
+  const _WelcomeContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(
+          CupertinoIcons.money_dollar_circle,
+          size: 100,
+          color: CupertinoColors.systemGrey,
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'Welcome to Splitter',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 48),
+          child: Text(
+            'Track expenses and split bills with friends',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: CupertinoColors.systemGrey),
+          ),
+        ),
+        const SizedBox(height: 32),
+        CupertinoButton.filled(
+          child: const Text('Get Started'),
+          onPressed: () => context.push('/login'),
+        ),
+      ],
     );
   }
 }
