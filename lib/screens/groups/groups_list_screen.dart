@@ -15,24 +15,22 @@ class GroupsListScreen extends StatelessWidget {
 
     if (user == null) {
       return const CupertinoPageScaffold(
-        navigationBar: CupertinoNavigationBar(
-          middle: Text('Groups'),
-        ),
-        child: Center(
-          child: Text('Please log in to view groups'),
+        child: CustomScrollView(
+          slivers: [
+            CupertinoSliverNavigationBar(
+              largeTitle: Text('Groups'),
+            ),
+            SliverFillRemaining(
+              child: Center(
+                child: Text('Please log in to view groups'),
+              ),
+            ),
+          ],
         ),
       );
     }
 
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text('Groups'),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.add),
-          onPressed: () => context.push('/create-group'),
-        ),
-      ),
       child: StreamBuilder<List<GroupModel>>(
         stream: context.read<GroupService>().getUserGroups(user.uid),
         builder: (context, snapshot) {
@@ -46,43 +44,59 @@ class GroupsListScreen extends StatelessWidget {
 
           final groups = snapshot.data ?? [];
 
-          if (groups.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    CupertinoIcons.group,
-                    size: 64,
-                    color: CupertinoColors.systemGrey,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('No groups yet'),
-                  const SizedBox(height: 8),
-                  CupertinoButton(
-                    child: const Text('Create Your First Group'),
-                    onPressed: () => context.push('/create-group'),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return ListView.builder(
-            itemCount: groups.length,
-            itemBuilder: (context, index) {
-              final group = groups[index];
-              return CupertinoListTile(
-                title: Text(group.name),
-                subtitle: Text(
-                  group.type == GroupType.trip ? 'Trip' : 'Bachelor Mess',
+          return CustomScrollView(
+            slivers: [
+              CupertinoSliverNavigationBar(
+                largeTitle: const Text('Groups'),
+                trailing: CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  child: const Icon(CupertinoIcons.add),
+                  onPressed: () => context.push('/create-group'),
                 ),
-                trailing: const CupertinoListTileChevron(),
-                onTap: () {
-                  context.push('/group/${group.id}');
-                },
-              );
-            },
+              ),
+              if (groups.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          CupertinoIcons.group,
+                          size: 64,
+                          color: CupertinoColors.systemGrey,
+                        ),
+                        const SizedBox(height: 16),
+                        const Text('No groups yet'),
+                        const SizedBox(height: 8),
+                        CupertinoButton(
+                          child: const Text('Create Your First Group'),
+                          onPressed: () => context.push('/create-group'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final group = groups[index];
+                      return CupertinoListTile(
+                        title: Text(group.name),
+                        subtitle: Text(
+                          group.type == GroupType.trip ? 'Trip' : 'Bachelor Mess',
+                        ),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: () {
+                          context.push('/group/${group.id}');
+                        },
+                      );
+                    },
+                    childCount: groups.length,
+                  ),
+                ),
+            ],
           );
         },
       ),

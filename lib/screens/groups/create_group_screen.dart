@@ -75,59 +75,67 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Create Group'),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CupertinoTextField(
-                controller: _nameController,
-                placeholder: 'Group Name',
-                padding: const EdgeInsets.all(12),
-              ),
-              const SizedBox(height: 16),
-              CupertinoTextField(
-                controller: _descriptionController,
-                placeholder: 'Description (Optional)',
-                padding: const EdgeInsets.all(12),
-                maxLines: 3,
-              ),
-              const SizedBox(height: 24),
-              const Text('Group Type:', style: TextStyle(fontSize: 16)),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<GroupType>(
-                  groupValue: _selectedType,
-                  onValueChanged: (value) {
-                    if (value != null) setState(() => _selectedType = value);
-                  },
-                  children: const {
-                    GroupType.trip: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      child: Text('Trip'),
-                    ),
-                    GroupType.bachelorMess: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      child: Text('Bachelor Mess'),
-                    ),
-                  },
-                ),
-              ),
-              const Spacer(),
-              CupertinoButton.filled(
-                onPressed: _isLoading ? null : _createGroup,
-                child: _isLoading
-                    ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-                    : const Text('Create Group'),
-              ),
-            ],
+      child: CustomScrollView(
+        slivers: [
+          const CupertinoSliverNavigationBar(
+            largeTitle: Text('Create Group'),
           ),
-        ),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                  CupertinoTextField(
+                    controller: _nameController,
+                    placeholder: 'Group Name',
+                    padding: const EdgeInsets.all(12),
+                  ),
+                  const SizedBox(height: 16),
+                  CupertinoTextField(
+                    controller: _descriptionController,
+                    placeholder: 'Description (Optional)',
+                    padding: const EdgeInsets.all(12),
+                    maxLines: 3,
+                  ),
+                  const SizedBox(height: 24),
+                  const Text('Group Type:', style: TextStyle(fontSize: 16)),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: CupertinoSlidingSegmentedControl<GroupType>(
+                      groupValue: _selectedType,
+                      onValueChanged: (value) {
+                        if (value != null) setState(() => _selectedType = value);
+                      },
+                      children: const {
+                        GroupType.trip: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          child: Text('Trip'),
+                        ),
+                        GroupType.bachelorMess: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          child: Text('Bachelor Mess'),
+                        ),
+                      },
+                    ),
+                  ),
+                  const Spacer(),
+                  CupertinoButton.filled(
+                    onPressed: _isLoading ? null : _createGroup,
+                    child: _isLoading
+                        ? const CupertinoActivityIndicator(
+                            color: CupertinoColors.white)
+                        : const Text('Create Group'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

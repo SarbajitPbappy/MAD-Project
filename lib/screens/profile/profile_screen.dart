@@ -29,50 +29,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final user = authService.currentUser;
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Profile'),
-      ),
-      child: SafeArea(
-        child: user == null
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      CupertinoIcons.person_circle,
-                      size: 100,
-                      color: CupertinoColors.systemGrey,
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Not Logged In',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 16),
-                    CupertinoButton.filled(
-                      child: const Text('Login'),
-                      onPressed: () => context.push('/login'),
-                    ),
-                  ],
+      child: user == null
+          ? CustomScrollView(
+              slivers: [
+                const CupertinoSliverNavigationBar(
+                  largeTitle: Text('Profile'),
                 ),
-              )
-            : StreamBuilder<UserModel?>(
-                stream: context.read<UserService>().getUserStream(user.uid),
-                builder: (context, snapshot) {
-                  final userModelFromStream = snapshot.data;
-                  final currentUser = userModelFromStream ?? UserModel(
-                    id: user.uid,
-                    email: user.email ?? '',
-                    displayName: user.displayName ?? user.email?.split('@').first ?? 'User',
-                    avatarUrl: user.photoURL,
-                  );
-                  return ListView(
-                    children: [
-                      const SizedBox(height: 32),
-                      // Profile Picture Section
-                      Center(
-                        child: Column(
-                          children: [
+                SliverFillRemaining(
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          CupertinoIcons.person_circle,
+                          size: 100,
+                          color: CupertinoColors.systemGrey,
+                        ),
+                        const SizedBox(height: 24),
+                        const Text(
+                          'Not Logged In',
+                          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 16),
+                        CupertinoButton.filled(
+                          child: const Text('Login'),
+                          onPressed: () => context.push('/login'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : StreamBuilder<UserModel?>(
+              stream: context.read<UserService>().getUserStream(user.uid),
+              builder: (context, snapshot) {
+                final userModelFromStream = snapshot.data;
+                final currentUser = userModelFromStream ??
+                    UserModel(
+                      id: user.uid,
+                      email: user.email ?? '',
+                      displayName:
+                          user.displayName ?? user.email?.split('@').first ?? 'User',
+                      avatarUrl: user.photoURL,
+                    );
+                return CustomScrollView(
+                  slivers: [
+                    const CupertinoSliverNavigationBar(
+                      largeTitle: Text('Profile'),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 32),
+                          // Profile Picture Section
+                          Center(
+                            child: Column(
+                              children: [
                             GestureDetector(
                               onTap: () => _showImagePicker(context, currentUser),
                               child: Stack(
@@ -163,87 +176,99 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 32),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 32),
 
-                      // User Statistics
-                      _UserStatisticsSection(userId: user.uid),
+                              // User Statistics
+                              _UserStatisticsSection(userId: user.uid),
 
-                      // Profile Options
-                      CupertinoListSection.insetGrouped(
-                        children: [
-                          CupertinoListTile(
-                            leading: const Icon(CupertinoIcons.person_fill),
-                            title: const Text('Edit Profile'),
-                            trailing: const CupertinoListTileChevron(),
-                            onTap: () => _showEditProfileDialog(context, currentUser),
-                          ),
-                          CupertinoListTile(
-                            leading: const Icon(CupertinoIcons.textformat),
-                            title: const Text('Change Username'),
-                            trailing: const CupertinoListTileChevron(),
-                            onTap: () => _showEditUsernameDialog(context, currentUser),
-                          ),
-                          CupertinoListTile(
-                            leading: const Icon(CupertinoIcons.doc_text),
-                            title: const Text('About Me'),
-                            trailing: const CupertinoListTileChevron(),
-                            onTap: () => _showEditBioDialog(context, currentUser),
-                          ),
-                          CupertinoListTile(
-                            leading: const Icon(CupertinoIcons.settings),
-                            title: const Text('Settings'),
-                            trailing: const CupertinoListTileChevron(),
-                            onTap: () => _showSettings(context),
-                          ),
-                          CupertinoListTile(
-                            leading: const Icon(CupertinoIcons.info_circle),
-                            title: const Text('About App'),
-                            trailing: const CupertinoListTileChevron(),
-                            onTap: () => _showAboutApp(context),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: CupertinoButton(
-                          color: CupertinoColors.destructiveRed,
-                          child: const Text('Logout'),
-                          onPressed: () async {
-                            final confirmed = await showCupertinoDialog<bool>(
-                              context: context,
-                              builder: (context) => CupertinoAlertDialog(
-                                title: const Text('Logout'),
-                                content: const Text('Are you sure you want to logout?'),
-                                actions: [
-                                  CupertinoDialogAction(
-                                    child: const Text('Cancel'),
-                                    onPressed: () => Navigator.pop(context, false),
+                              // Profile Options
+                              CupertinoListSection.insetGrouped(
+                                children: [
+                                  CupertinoListTile(
+                                    leading: const Icon(CupertinoIcons.person_fill),
+                                    title: const Text('Edit Profile'),
+                                    trailing: const CupertinoListTileChevron(),
+                                    onTap: () =>
+                                        _showEditProfileDialog(context, currentUser),
                                   ),
-                                  CupertinoDialogAction(
-                                    isDestructiveAction: true,
-                                    child: const Text('Logout'),
-                                    onPressed: () => Navigator.pop(context, true),
+                                  CupertinoListTile(
+                                    leading: const Icon(CupertinoIcons.textformat),
+                                    title: const Text('Change Username'),
+                                    trailing: const CupertinoListTileChevron(),
+                                    onTap: () =>
+                                        _showEditUsernameDialog(context, currentUser),
+                                  ),
+                                  CupertinoListTile(
+                                    leading: const Icon(CupertinoIcons.doc_text),
+                                    title: const Text('About Me'),
+                                    trailing: const CupertinoListTileChevron(),
+                                    onTap: () =>
+                                        _showEditBioDialog(context, currentUser),
+                                  ),
+                                  CupertinoListTile(
+                                    leading: const Icon(CupertinoIcons.settings),
+                                    title: const Text('Settings'),
+                                    trailing: const CupertinoListTileChevron(),
+                                    onTap: () => _showSettings(context),
+                                  ),
+                                  CupertinoListTile(
+                                    leading: const Icon(CupertinoIcons.info_circle),
+                                    title: const Text('About App'),
+                                    trailing: const CupertinoListTileChevron(),
+                                    onTap: () => _showAboutApp(context),
                                   ),
                                 ],
                               ),
-                            );
+                              const SizedBox(height: 24),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                child: CupertinoButton(
+                                  color: CupertinoColors.destructiveRed,
+                                  child: const Text('Logout'),
+                                  onPressed: () async {
+                                    final confirmed =
+                                        await showCupertinoDialog<bool>(
+                                      context: context,
+                                      builder: (context) => CupertinoAlertDialog(
+                                        title: const Text('Logout'),
+                                        content: const Text(
+                                            'Are you sure you want to logout?'),
+                                        actions: [
+                                          CupertinoDialogAction(
+                                            child: const Text('Cancel'),
+                                            onPressed: () =>
+                                                Navigator.pop(context, false),
+                                          ),
+                                          CupertinoDialogAction(
+                                            isDestructiveAction: true,
+                                            child: const Text('Logout'),
+                                            onPressed: () =>
+                                                Navigator.pop(context, true),
+                                          ),
+                                        ],
+                                      ),
+                                    );
 
-                            if (confirmed == true && context.mounted) {
-                              await context.read<AuthService>().signOut();
-                              if (context.mounted) {
-                                context.go('/login');
-                              }
-                            }
-                          },
+                                    if (confirmed == true && context.mounted) {
+                                      await context.read<AuthService>().signOut();
+                                      if (context.mounted) {
+                                        context.go('/login');
+                                      }
+                                    }
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 32),
-                    ],
-                  );
-                },
-              ),
-      ),
+                      ],
+                    );
+                  },
+                ),
     );
   }
 
