@@ -114,7 +114,7 @@ class _OutsideMealScreenState extends State<OutsideMealScreen> {
                                   const SizedBox(height: 16),
                                   _StatsCard(
                                     title: 'Total Investment',
-                                    value: '\$${stats.totalGroceryCost.toStringAsFixed(2)}',
+                                    value: 'BDT ${stats.totalGroceryCost.toStringAsFixed(2)}',
                                     icon: CupertinoIcons.money_dollar_circle,
                                     color: const Color(0xFF34C759), // iOS Green
                                   ),
@@ -133,7 +133,7 @@ class _OutsideMealScreenState extends State<OutsideMealScreen> {
                                       Expanded(
                                         child: _StatsCard(
                                           title: 'Cost Per Meal',
-                                          value: '\$${stats.costPerMeal.toStringAsFixed(2)}',
+                                          value: 'BDT ${stats.costPerMeal.toStringAsFixed(2)}',
                                           icon: CupertinoIcons.number,
                                           color: const Color(0xFF5856D6), // iOS Purple
                                         ),
@@ -588,7 +588,7 @@ class _MemberBalancesList extends StatelessWidget {
                         ),
                         Text(
                           '${stats.mealCounts[user.id] ?? 0} meals • '
-                          'Should pay: \$${(stats.userCosts[user.id] ?? 0.0).toStringAsFixed(2)}',
+                          'Should pay: BDT ${(stats.userCosts[user.id] ?? 0.0).toStringAsFixed(2)}',
                           style: const TextStyle(
                             fontSize: 12,
                             color: CupertinoColors.systemGrey,
@@ -599,10 +599,10 @@ class _MemberBalancesList extends StatelessWidget {
                   ),
                   Text(
                     isPositive
-                        ? '+\$${balance.toStringAsFixed(2)}'
+                        ? '+BDT ${balance.toStringAsFixed(2)}'
                         : isNegative
-                            ? '-\$${(-balance).toStringAsFixed(2)}'
-                            : '\$0.00',
+                            ? '-BDT ${(-balance).toStringAsFixed(2)}'
+                            : 'BDT 0.00',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,

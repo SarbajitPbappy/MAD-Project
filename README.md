@@ -168,6 +168,8 @@ The setup guide includes:
 
 For detailed instructions, see [SETUP_GUIDE.md](SETUP_GUIDE.md)
 
+For TestFlight distribution guide, see [TESTFLIGHT_GUIDE.md](TESTFLIGHT_GUIDE.md)
+
 ---
 
 ## 📖 Usage
@@ -437,9 +439,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you encounter any issues or have questions:
 
-1. Check [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) for setup help
-2. Open an issue on GitHub
-3. Check existing issues for solutions
+1. Check [SETUP_GUIDE.md](SETUP_GUIDE.md) for setup help
+2. Check [TESTFLIGHT_GUIDE.md](TESTFLIGHT_GUIDE.md) for iOS distribution
+3. Open an issue on GitHub
+4. Check existing issues for solutions
 
 ---
 

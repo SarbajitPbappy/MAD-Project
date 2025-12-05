@@ -69,7 +69,7 @@ class AnalyticsScreen extends StatelessWidget {
                               const SizedBox(height: 16),
                               _AnalyticsCard(
                                 title: 'Total Amount',
-                                value: '\$${analytics.totalAmount.toStringAsFixed(2)}',
+                                value: 'BDT ${analytics.totalAmount.toStringAsFixed(2)}',
                                 subtitle: 'spent in total',
                                 icon: CupertinoIcons.number,
                                 color: CupertinoColors.systemGreen,
@@ -77,7 +77,7 @@ class AnalyticsScreen extends StatelessWidget {
                               const SizedBox(height: 16),
                               _AnalyticsCard(
                                 title: 'Average Expense',
-                                value: '\$${analytics.averageExpense.toStringAsFixed(2)}',
+                                value: 'BDT ${analytics.averageExpense.toStringAsFixed(2)}',
                                 subtitle: 'per transaction',
                                 icon: CupertinoIcons.chart_bar,
                                 color: CupertinoColors.systemIndigo,
@@ -85,7 +85,7 @@ class AnalyticsScreen extends StatelessWidget {
                               const SizedBox(height: 16),
                               _AnalyticsCard(
                                 title: 'Largest Expense',
-                                value: '\$${analytics.largestExpense.toStringAsFixed(2)}',
+                                value: 'BDT ${analytics.largestExpense.toStringAsFixed(2)}',
                                 subtitle: analytics.largestExpenseDesc ?? '',
                                 icon: CupertinoIcons.arrow_up_circle,
                                 color: CupertinoColors.systemOrange,
@@ -257,7 +257,7 @@ class AnalyticsScreen extends StatelessWidget {
       final user = userMap[topSpender.key];
       insights.add(Insight(
         title: 'Top Contributor',
-        description: '${user?.displayName ?? "Unknown"} paid the most: \$${topSpender.value.toStringAsFixed(2)} (${(topSpender.value / totalAmount * 100).toStringAsFixed(1)}%)',
+        description: '${user?.displayName ?? "Unknown"} paid the most: BDT ${topSpender.value.toStringAsFixed(2)} (${(topSpender.value / totalAmount * 100).toStringAsFixed(1)}%)',
         icon: CupertinoIcons.star_fill,
       ));
     }
@@ -468,7 +468,7 @@ class _ExpenseDistributionChart extends StatelessWidget {
           return PieChartSectionData(
             value: data.value,
             color: colors[index % colors.length],
-            title: '\$${data.value.toStringAsFixed(0)}',
+            title: 'BDT ${data.value.toStringAsFixed(0)}',
             radius: 80,
             titleStyle: const TextStyle(
               fontSize: 12,
@@ -534,7 +534,7 @@ class _MonthlyTrendChart extends StatelessWidget {
               showTitles: true,
               getTitlesWidget: (value, meta) {
                 return Text(
-                  '\$${value.toInt()}',
+                  'BDT ${value.toInt()}',
                   style: const TextStyle(fontSize: 10),
                 );
               },
@@ -637,7 +637,7 @@ class _SpenderTile extends StatelessWidget {
             ),
           ),
           Text(
-            '\$${amount.toStringAsFixed(2)}',
+            'BDT ${amount.toStringAsFixed(2)}',
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,

@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 import 'package:split/models/expense_model.dart';
 import 'package:split/models/group_model.dart';
 import 'package:split/models/user_model.dart';
+import 'package:split/models/meal_model.dart';
 import 'package:split/services/auth_service.dart';
 import 'package:split/services/expense_service.dart';
 import 'package:split/services/group_service.dart';
 import 'package:split/services/pdf_service.dart';
 import 'package:split/services/user_service.dart';
+import 'package:split/services/meal_service.dart';
 import 'package:intl/intl.dart';
 
 class GroupDetailsScreen extends StatelessWidget {
@@ -69,7 +71,7 @@ class GroupDetailsScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    '\$${expense.amount.toStringAsFixed(2)}',
+                    'BDT ${expense.amount.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -172,7 +174,7 @@ class GroupDetailsScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '\$${amount.toStringAsFixed(2)} ($percentage%)',
+                        'BDT ${amount.toStringAsFixed(2)} ($percentage%)',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -293,12 +295,20 @@ class GroupDetailsScreen extends StatelessWidget {
         }
       }
 
+      // Load meals if group type is bachelorMess
+      List<MealModel>? meals;
+      if (group.type == GroupType.bachelorMess) {
+        final mealService = context.read<MealService>();
+        meals = await mealService.getGroupMeals(groupId).first;
+      }
+
       // Generate PDF
       final pdfService = PdfService();
       await pdfService.generateExpenseReport(
         group: group,
         expenses: expenses,
         userMap: userMap,
+        meals: meals,
       );
 
       // Close the group
@@ -835,7 +845,7 @@ class _ExpenseTile extends StatelessWidget {
         DateFormat('MMM dd, yyyy').format(expense.date),
       ),
       trailing: Text(
-        '\$${expense.amount.toStringAsFixed(2)}',
+        'BDT ${expense.amount.toStringAsFixed(2)}',
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,

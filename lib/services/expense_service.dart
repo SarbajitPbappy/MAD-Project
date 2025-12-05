@@ -15,7 +15,7 @@ class ExpenseService extends ChangeNotifier {
       
       await _firestore.collection('expenses').doc(expense.id).set(data);
       debugPrint('Expense created successfully: ${expense.id}');
-      notifyListeners();
+    notifyListeners();
     } catch (e) {
       debugPrint('Error creating expense: $e');
       rethrow;

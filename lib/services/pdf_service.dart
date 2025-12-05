@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:split/models/expense_model.dart';
 import 'package:split/models/group_model.dart';
 import 'package:split/models/user_model.dart';
+import 'package:split/models/meal_model.dart';
 import 'package:split/services/settlement_service.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
@@ -14,6 +15,7 @@ class PdfService {
     required GroupModel group,
     required List<ExpenseModel> expenses,
     required Map<String, UserModel> userMap,
+    List<MealModel>? meals,
   }) async {
     final pdf = pw.Document();
     final settlementService = SettlementService();
@@ -95,7 +97,7 @@ class PdfService {
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '\$${totalAmount.toStringAsFixed(2)}',
+                        'BDT ${totalAmount.toStringAsFixed(2)}',
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -156,7 +158,7 @@ class PdfService {
                           pw.Padding(
                             padding: const pw.EdgeInsets.all(8),
                             child: pw.Text(
-                              '\$${item.amount.toStringAsFixed(2)}',
+                              'BDT ${item.amount.toStringAsFixed(2)}',
                               textAlign: pw.TextAlign.right,
                             ),
                           ),
@@ -199,7 +201,7 @@ class PdfService {
                           ),
                         ),
                         pw.Text(
-                          '\$${expense.amount.toStringAsFixed(2)}',
+                          'BDT ${expense.amount.toStringAsFixed(2)}',
                           style: pw.TextStyle(
                             fontSize: 14,
                             fontWeight: pw.FontWeight.bold,
@@ -233,7 +235,7 @@ class PdfService {
                       return pw.Padding(
                         padding: const pw.EdgeInsets.only(left: 12, top: 2),
                         child: pw.Text(
-                          '• $userName: \$${amount.toStringAsFixed(2)} ($percentage%)',
+                          '• $userName: BDT ${amount.toStringAsFixed(2)} ($percentage%)',
                           style: const pw.TextStyle(fontSize: 10),
                         ),
                       );
@@ -242,6 +244,24 @@ class PdfService {
                 ),
               );
             }),
+
+            // Meal Calculations Section (if meals exist)
+            if (meals != null && meals.isNotEmpty && group.type == GroupType.bachelorMess) ...[
+              pw.SizedBox(height: 30),
+              pw.Divider(),
+              pw.SizedBox(height: 20),
+              pw.Header(
+                level: 1,
+                child: pw.Text('Meal Calculations'),
+              ),
+              pw.SizedBox(height: 12),
+              ..._buildSimpleMealSection(
+                meals: meals,
+                expenses: expenses,
+                userMap: userMap,
+                dateFormat: dateFormat,
+              ),
+            ],
 
             // Footer
             pw.SizedBox(height: 30),
@@ -345,7 +365,7 @@ class PdfService {
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '\$${totalAmount.toStringAsFixed(2)}',
+                        'BDT ${totalAmount.toStringAsFixed(2)}',
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -385,7 +405,7 @@ class PdfService {
                           pw.Padding(
                             padding: const pw.EdgeInsets.all(8),
                             child: pw.Text(
-                              '\$${item.amount.toStringAsFixed(2)}',
+                              'BDT ${item.amount.toStringAsFixed(2)}',
                               textAlign: pw.TextAlign.right,
                             ),
                           ),
@@ -420,7 +440,7 @@ class PdfService {
                           ),
                         ),
                         pw.Text(
-                          '\$${expense.amount.toStringAsFixed(2)}',
+                          'BDT ${expense.amount.toStringAsFixed(2)}',
                           style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: PdfColors.blue700),
                         ),
                       ],
@@ -442,7 +462,7 @@ class PdfService {
                       return pw.Padding(
                         padding: const pw.EdgeInsets.only(left: 12, top: 2),
                         child: pw.Text(
-                          '• $userName: \$${amount.toStringAsFixed(2)} ($percentage%)',
+                          '• $userName: BDT ${amount.toStringAsFixed(2)} ($percentage%)',
                           style: const pw.TextStyle(fontSize: 10),
                         ),
                       );
@@ -461,6 +481,182 @@ class PdfService {
     final file = File('${directory.path}/$fileName');
     await file.writeAsBytes(await pdf.save());
     return file.path;
+  }
+
+
+  List<pw.Widget> _buildSimpleMealSection({
+    required List<MealModel> meals,
+    required List<ExpenseModel> expenses,
+    required Map<String, UserModel> userMap,
+    required DateFormat dateFormat,
+  }) {
+    // Group meals by month
+    final mealsByMonth = <String, List<MealModel>>{};
+    final expensesByMonth = <String, List<ExpenseModel>>{};
+
+    for (final meal in meals) {
+      final monthKey = DateFormat('MMMM yyyy').format(meal.date);
+      mealsByMonth.putIfAbsent(monthKey, () => []).add(meal);
+    }
+
+    for (final expense in expenses) {
+      final monthKey = DateFormat('MMMM yyyy').format(expense.date);
+      expensesByMonth.putIfAbsent(monthKey, () => []).add(expense);
+    }
+
+    final sections = <pw.Widget>[];
+
+    // Process each month
+    for (final monthKey in mealsByMonth.keys.toList()..sort()) {
+      final monthMeals = mealsByMonth[monthKey]!;
+      final monthExpenses = expensesByMonth[monthKey] ?? [];
+
+      // Calculate basic statistics
+      final totalInvestment = monthExpenses.fold<double>(0.0, (sum, e) => sum + e.amount);
+      final totalMeals = monthMeals.length;
+      final costPerMeal = totalMeals > 0 ? totalInvestment / totalMeals : 0.0;
+
+      // Count meals per user
+      final mealCounts = <String, int>{};
+      for (final meal in monthMeals) {
+        mealCounts[meal.userId] = (mealCounts[meal.userId] ?? 0) + 1;
+      }
+
+      // Calculate payments per user
+      final userPayments = <String, double>{};
+      for (final expense in monthExpenses) {
+        userPayments[expense.payerId] = (userPayments[expense.payerId] ?? 0.0) + expense.amount;
+      }
+
+      sections.add(
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(
+              'Month: $monthKey',
+              style: pw.TextStyle(
+                fontSize: 14,
+                fontWeight: pw.FontWeight.bold,
+                color: PdfColors.blue700,
+              ),
+            ),
+            pw.SizedBox(height: 8),
+            // Summary Table
+            pw.Table(
+              border: pw.TableBorder.all(),
+              children: [
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                  children: [
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text('Metric', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                    ),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text('Value', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10), textAlign: pw.TextAlign.right),
+                    ),
+                  ],
+                ),
+                pw.TableRow(
+                  children: [
+                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('Total Investment', style: const pw.TextStyle(fontSize: 10))),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text('BDT ${totalInvestment.toStringAsFixed(2)}', style: const pw.TextStyle(fontSize: 10), textAlign: pw.TextAlign.right),
+                    ),
+                  ],
+                ),
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                  children: [
+                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('Total Meals', style: const pw.TextStyle(fontSize: 10))),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text(totalMeals.toString(), style: const pw.TextStyle(fontSize: 10), textAlign: pw.TextAlign.right),
+                    ),
+                  ],
+                ),
+                pw.TableRow(
+                  children: [
+                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('Cost Per Meal', style: const pw.TextStyle(fontSize: 10))),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text('BDT ${costPerMeal.toStringAsFixed(2)}', style: const pw.TextStyle(fontSize: 10), textAlign: pw.TextAlign.right),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            pw.SizedBox(height: 12),
+            // Member Meal Counts
+            pw.Text(
+              'Meal Counts by Member',
+              style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+            ),
+            pw.SizedBox(height: 6),
+            pw.Table(
+              border: pw.TableBorder.all(),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(2),
+                1: const pw.FlexColumnWidth(1),
+                2: const pw.FlexColumnWidth(1),
+                3: const pw.FlexColumnWidth(1),
+              },
+              children: [
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                  children: [
+                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('Member', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9))),
+                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('Meals', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9), textAlign: pw.TextAlign.right)),
+                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('Deposit', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9), textAlign: pw.TextAlign.right)),
+                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('Balance', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9), textAlign: pw.TextAlign.right)),
+                  ],
+                ),
+                ...mealCounts.entries.map((entry) {
+                  final userId = entry.key;
+                  final mealCount = entry.value;
+                  final user = userMap[userId];
+                  final userName = user?.displayName ?? 'Unknown';
+                  final deposit = userPayments[userId] ?? 0.0;
+                  final cost = mealCount * costPerMeal;
+                  final balance = deposit - cost;
+                  final balanceText = balance > 0.01
+                      ? '+BDT ${balance.toStringAsFixed(2)}'
+                      : balance < -0.01
+                          ? '-BDT ${(-balance).toStringAsFixed(2)}'
+                          : 'BDT 0.00';
+
+                  return pw.TableRow(
+                    children: [
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(6),
+                        child: pw.Text(userName, style: const pw.TextStyle(fontSize: 9)),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(6),
+                        child: pw.Text('$mealCount', style: const pw.TextStyle(fontSize: 9), textAlign: pw.TextAlign.right),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(6),
+                        child: pw.Text('BDT ${deposit.toStringAsFixed(2)}', style: const pw.TextStyle(fontSize: 9), textAlign: pw.TextAlign.right),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(6),
+                        child: pw.Text(balanceText, style: const pw.TextStyle(fontSize: 9), textAlign: pw.TextAlign.right),
+                      ),
+                    ],
+                  );
+                }),
+              ],
+            ),
+            pw.SizedBox(height: 20),
+          ],
+        ),
+      );
+    }
+
+    return sections;
   }
 }
 

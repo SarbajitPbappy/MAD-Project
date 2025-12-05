@@ -15,10 +15,10 @@ class AuthService extends ChangeNotifier {
 
   Future<UserCredential> signInWithEmail(String email, String password) async {
     try {
-      return await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+    return await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
     } on FirebaseAuthException catch (e) {
       throw _getAuthErrorMessage(e);
     } catch (e) {
@@ -32,11 +32,11 @@ class AuthService extends ChangeNotifier {
     String displayName,
   ) async {
     try {
-      final credential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      
+    final credential = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    
       final user = credential.user;
       if (user != null) {
         await user.updateDisplayName(displayName);
@@ -50,8 +50,8 @@ class AuthService extends ChangeNotifier {
         );
         await _userService.createUser(userModel);
       }
-      
-      return credential;
+    
+    return credential;
     } on FirebaseAuthException catch (e) {
       throw _getAuthErrorMessage(e);
     } catch (e) {

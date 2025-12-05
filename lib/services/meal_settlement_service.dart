@@ -163,7 +163,7 @@ class MealSettlementService {
     required List<SettlementTransaction> transactions,
   }) {
     return transactions.map((transaction) {
-      return '${transaction.debtorName} pays \$${transaction.amount.toStringAsFixed(2)} to ${transaction.creditorName}';
+      return '${transaction.debtorName} pays BDT ${transaction.amount.toStringAsFixed(2)} to ${transaction.creditorName}';
     }).toList();
   }
 }
@@ -189,9 +189,9 @@ class MemberStatus {
   /// Get formatted status string
   String getStatusString() {
     if (balance > 0.01) {
-      return '${member.displayName}: Surplus \$${balance.toStringAsFixed(2)}';
+      return '${member.displayName}: Surplus BDT ${balance.toStringAsFixed(2)}';
     } else if (balance < -0.01) {
-      return '${member.displayName}: Due \$${(-balance).toStringAsFixed(2)}';
+      return '${member.displayName}: Due BDT ${(-balance).toStringAsFixed(2)}';
     } else {
       return '${member.displayName}: Balanced';
     }
@@ -212,7 +212,7 @@ class SettlementTransaction {
 
   /// Get formatted transaction string
   String getTransactionString() {
-    return '$debtorName pays \$${amount.toStringAsFixed(2)} to $creditorName';
+    return '$debtorName pays BDT ${amount.toStringAsFixed(2)} to $creditorName';
   }
 }
 

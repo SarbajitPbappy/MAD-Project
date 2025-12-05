@@ -188,7 +188,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         return;
       }
       if ((total - amount).abs() > 0.01) {
-        _showError('Split amounts (\$${total.toStringAsFixed(2)}) must equal the total amount (\$${amount.toStringAsFixed(2)})');
+        _showError('Split amounts (BDT ${total.toStringAsFixed(2)}) must equal the total amount (BDT ${amount.toStringAsFixed(2)})');
         setState(() => _isLoading = false);
         return;
       }
@@ -260,7 +260,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               prefix: const Padding(
                 padding: EdgeInsets.only(left: 12),
-                child: Text('\$'),
+                child: Text('BDT '),
               ),
               onChanged: (_) {
                 if (_splitType == SplitType.equally) {
@@ -421,7 +421,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(member.displayName),
-                      Text('\$${amount.toStringAsFixed(2)}'),
+                      Text('BDT ${amount.toStringAsFixed(2)}'),
                     ],
                   ),
                 );

@@ -109,14 +109,14 @@ class _MealSettlementScreenState extends State<MealSettlementScreen> {
                                       if (memberStatuses.isNotEmpty) ...[
                                         _SummaryCard(
                                           title: 'Meal Rate',
-                                          value: '\$${memberStatuses.first.mealRate.toStringAsFixed(2)}',
+                                          value: 'BDT ${memberStatuses.first.mealRate.toStringAsFixed(2)}',
                                           icon: CupertinoIcons.number,
                                           color: const Color(0xFF007AFF),
                                         ),
                                         const SizedBox(height: 16),
                                         _SummaryCard(
                                           title: 'Total Expenses',
-                                          value: '\$${expenses.where((e) {
+                                          value: 'BDT ${expenses.where((e) {
                                             final d = e.date;
                                             return d.year == _selectedMonth.year && d.month == _selectedMonth.month;
                                           }).fold<double>(0.0, (sum, e) => sum + e.amount).toStringAsFixed(2)}',
@@ -358,10 +358,10 @@ class _MemberStatusTile extends StatelessWidget {
               ),
               Text(
                 isPositive
-                    ? '+\$${status.balance.toStringAsFixed(2)}'
+                    ? '+BDT ${status.balance.toStringAsFixed(2)}'
                     : isNegative
-                        ? '-\$${(-status.balance).toStringAsFixed(2)}'
-                        : '\$0.00',
+                        ? '-BDT ${(-status.balance).toStringAsFixed(2)}'
+                        : 'BDT 0.00',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -386,13 +386,13 @@ class _MemberStatusTile extends StatelessWidget {
               Expanded(
                 child: _StatusDetail(
                   label: 'Deposit',
-                  value: '\$${status.totalDeposit.toStringAsFixed(2)}',
+                  value: 'BDT ${status.totalDeposit.toStringAsFixed(2)}',
                 ),
               ),
               Expanded(
                 child: _StatusDetail(
                   label: 'Cost',
-                  value: '\$${status.totalCost.toStringAsFixed(2)}',
+                  value: 'BDT ${status.totalCost.toStringAsFixed(2)}',
                 ),
               ),
             ],
@@ -481,7 +481,7 @@ class _SettlementTransactionTile extends StatelessWidget {
             ),
           ),
           Text(
-            '\$${transaction.amount.toStringAsFixed(2)}',
+            'BDT ${transaction.amount.toStringAsFixed(2)}',
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,

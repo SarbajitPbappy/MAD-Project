@@ -76,7 +76,7 @@ class SettlementScreen extends StatelessWidget {
                               const SizedBox(height: 16),
                               _SummaryCard(
                                 title: 'Total Amount',
-                                value: '\$${expenses.fold<double>(0.0, (sum, e) => sum + e.amount).toStringAsFixed(2)}',
+                                value: 'BDT ${expenses.fold<double>(0.0, (sum, e) => sum + e.amount).toStringAsFixed(2)}',
                                 icon: CupertinoIcons.number,
                                 color: CupertinoColors.systemGreen,
                               ),
@@ -321,7 +321,7 @@ class _SettlementTile extends StatelessWidget {
             ),
           ),
           Text(
-            '\$${amount.toStringAsFixed(2)}',
+            'BDT ${amount.toStringAsFixed(2)}',
             style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -407,10 +407,10 @@ class _BalanceTile extends StatelessWidget {
           ),
           Text(
             isPositive
-                ? '+\$${balance.toStringAsFixed(2)}'
+                ? '+BDT ${balance.toStringAsFixed(2)}'
                 : isNegative
-                    ? '-\$${(-balance).toStringAsFixed(2)}'
-                    : '\$0.00',
+                    ? '-BDT ${(-balance).toStringAsFixed(2)}'
+                    : 'BDT 0.00',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -466,7 +466,7 @@ class _ExpenseBreakdownTile extends StatelessWidget {
                 ),
               ),
               Text(
-                '\$${expense.amount.toStringAsFixed(2)}',
+                'BDT ${expense.amount.toStringAsFixed(2)}',
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -528,7 +528,7 @@ class _ExpenseBreakdownTile extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '\$${amount.toStringAsFixed(2)} ($percentage%)',
+                    'BDT ${amount.toStringAsFixed(2)} ($percentage%)',
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
